@@ -25,9 +25,9 @@ dependencies {// Spring Web
     // Validation
     implementation 'org.springframework.boot:spring-boot-starter-validation'
 
-    // Spring Security 임시 커멘트아웃중 싱크 다시 설정함
-    //implementation 'org.springframework.boot:spring-boot-starter-security'
-    //testImplementation 'org.springframework.security:spring-security-test'
+    // Spring Security 임시 커멘트아웃중 싱크 다시 설정함-> 다시 설정함!
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    testImplementation 'org.springframework.security:spring-security-test'
 
     // jjwt
     implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
@@ -46,7 +46,7 @@ dependencies {// Spring Web
     annotationProcessor 'org.projectlombok:lombok'
     testAnnotationProcessor 'org.projectlombok:lombok'
 
-    // Configuration
+    // Configuration 특정한 값들을 자바에 객체형태로 변형해서 가져오는 툴임
     annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
 
     // SpringDoc Openapi (Swagger)
