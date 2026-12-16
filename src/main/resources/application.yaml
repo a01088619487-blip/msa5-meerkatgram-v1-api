@@ -44,4 +44,18 @@ logging:
     root: info
     com.meerkatgram.v1: debug
 
+# JWT
+jwt:
+  issuer: meerkat@meerkat.kr
+  type: JWT
+  access-token-expiry: 1800000 # 단위 :밀리초 -> 30분
+  refresh-token-expiry: 604800000   # 단위 :밀리초   초는 상황에 따라서 바꿀수 있음.
+  header-key: Authorization
+  scheme: Bearer
+  secret: ${JWT_SECRET}  #설정하러 .env에 가야함 "JWT_SECRET="
 
+# CORS
+cors :
+  allowed-origins:
+  - http://localhost:5173  #우린 프론트주소가 없으니 임시적 허용으로 만들예정
+  # '-' : 여러개 적용할때 하는 방법 리스트로 작성하는 방법임! '- http://localhost:5174 ' 이런식으로 추가 가능
