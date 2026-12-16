@@ -1,9 +1,14 @@
 package com.meerkatgram.v1.domain.post.service;
 
 import com.meerkatgram.v1.domain.post.entity.Post;
+import com.meerkatgram.v1.domain.post.entity.PostWithAuthor;
+import com.meerkatgram.v1.domain.post.mapper.LikeMapper;
 import com.meerkatgram.v1.domain.post.mapper.PostMapper;
 import com.meerkatgram.v1.domain.post.request.PostIndexRequestDTO;
+import com.meerkatgram.v1.domain.post.respones.PostDetailResponseDTO;
 import com.meerkatgram.v1.domain.post.respones.PostPaginationResponseDTO;
+import com.meerkatgram.v1.global.error.constant.CustomErrorCode;
+import com.meerkatgram.v1.global.error.custom.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -13,6 +18,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class PostService {
     private final PostMapper postMapper;
+    private final LikeMapper likeMapper;
     // PostMapper.xml 호출?
     //public PostService(PostMapper postMapper){
         //(PostMapper postMapper)를 DI 라고 불림
@@ -68,12 +74,44 @@ public class PostService {
         //pagination.subList(0,limit) 추가함 현재는 마지막페이지를 확인하면 에러가 나오는걸 확인할수있다
         // 인데스 3장 이없어서 IndexOut에러가가 나옴
         // pagination.subList(0,pagination.size()<limit ? pagination.size() : limit); 을추가함
-        //hasNext ? pagination.subList(0, limit) : pagination 변경하고 +return PostPaginationResponseDTO.from(pagination.subList(0,limit),page,hasNext)
+        //hasNext ? pagination.subList(0, limit) :
+        // ->pagination 변경하고 +return PostPaginationResponseDTO.from(pagination.subList(0,limit),page,hasNext)
         //를 합침.. 그래서 현재 return PostPaginationResponseDTO.from(...)로 나옴
         // 잉 이거 버그로 인해서 저렇게 바꾼거에 반드시 수정해야하는거 알겟는데 잘 모르겟음
+
+    }
+
+    public PostDetailResponseDTO getDetail(Long id){
+        // Optional<T> : 값이 있을 수도 있고 없을 수도 있는 상태를 명시적으로 표현하기 위한 클래스
+        // Provided: Optional 일경우 ->orElseThrow() 넣으면됨!
+        // orElseThrow() :결과가 NuLL일 경우 실행할 처리를 작성하는 메소드
+        //                결과가 NULL이 아닐 경우는 Optional을 벗기고 <T>의 결과를 반환
+        //게시글 조회
+        PostWithAuthor post = postMapper.findWithAuthorById(id)
+            .orElseThrow(()-> new BusinessException(CustomErrorCode.NOT_FOUND_RESOURCE_ERROR,"이미 삭제된 게시글") );
+        // Provided: Optional 인걸 확인할수잇음 이게 NULL 일 올수있는 패턴이잇기때문에 코드상에서 강제로 알려주는객체 사진1번
+        // if (post ! = null){} 으로 확이니 가능하지만 사용 ㄴㄴ 왜???
+        //.orElseThrow(); 을 추가하니깐 오류가 사라진것을 확인할수있다
+
+
+        //게시글 좋아요 갯수 조회
+        long likeCount = likeMapper.countByPostID(id);
+
+        //TODO: 로그인한 유저가 해당 게시글의 좋아요 여부 획득 처리 구현 필요
+        boolean liked = false;
+        //추 후에 false를 TODO로 바꿀꺼임
+
+        //TODO: 코멘트 기능 추후에 시간 여유 있으면 추가 할것.
+
+        return PostDetailResponseDTO.from(post,likeCount,liked);
+
+
+        //TODO가무엇인가?인텔리제이에서 특별한 코드로 인식을 해서 색깔이 달라짐  개발자의 사이에서 관습적인 약속임.. 지금 같은 상황에 구현이  안되어잇어서 추후에 해야할 코멘트를 적어둔거 안잊게 하기위해
 
 
 
     }
+
+
 }
 
