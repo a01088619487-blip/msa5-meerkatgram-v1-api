@@ -6,6 +6,7 @@ import com.meerkatgram.v1.global.security.jwt.JwtProvider;
 import com.meerkatgram.v1.global.security.jwt.config.JwtProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -13,7 +14,12 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import tools.jackson.databind.ObjectMapper;
+
+import java.util.List;
 
 @Configuration  // 너가 자동으로 관리해줘? 클래스 레벨에 Bean등록해서?? 하는 어노테이션
 //-> Spring boot가 `@Bean`메소드를 자동으로 관리하고 의존성 주입할 수 있도록 지정하는 클레스 레벨의 어노테이션
@@ -38,6 +44,9 @@ public class SecurityConfiguration { //우리는 세션만 할거임 쿠키no
             .logout(AbstractHttpConfigurer::disable)// 기본 로그아웃 기능 비활성화 설정
             .csrf(AbstractHttpConfigurer::disable)// CSRF 토큰 인증 비활성 설정
             // 컨트롤러에 도착하기 전에 Access Token 확인 필터를 실행 ->'JwtAuthenticationFilter'필터를 실행
+
+            .cors(Customizer.withDefaults()) // `corsConfiurationSource()` Bean을 적용하는 메서드 추가함
+
             .addFilterBefore(
                 new JwtAuthenticationFilter(jwtProvider,jwtProperties,objectMapper),// 실행할 필터 인스턴스
                 UsernamePasswordAuthenticationFilter.class)//해당 필터에서 생성한 인증 정보 객체의 리터럴
@@ -51,6 +60,40 @@ public class SecurityConfiguration { //우리는 세션만 할거임 쿠키no
             //인증정보를 시큐리티는 통과! 권한이 맞든아니든 우리킄 컨트롤러에서!
             .build();
         //반환된 객체를 스프링에서 알아서...
+
+    }
+
+
+    /**
+     * Cors 설정
+     *  - Cross Origin에서 브라우저와 서버가 통신을 할때, 브라우저에서 발생시키는 에러
+     *  - 허용할 회면의 주소는 `application.yaml` 에 `cors.allowed-origins` 에 설정 하고 있음*/
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource(CorsProperties corsProperties) { // 사진 1,2번을 보고 cors 차이점
+        CorsConfiguration configuration = new CorsConfiguration(); //사진 3번은 어떤건지 모르겟음  순수 궁금증
+
+        // Cross Origin 요청을 허용할 도메인 (Origin) 목록을 설정하는 처리
+        configuration.setAllowedOrigins(corsProperties.allowedOrigins());
+
+        // 허용할 Http Method 목록 설정(`OPTIONS`는 PreFlight 요청을 위해 추가 필수 )
+        configuration.setAllowedMethods(List.of("GET","POST","PUT","PATCH","DELETE","OPTIONS"));//리스트를 만든적이없어서 바로 여기서 만듬
+        // OPTIONS HTTP의심화 버전...OPTIONS.... 해당서버에 접속하고싶을때 프리플라이 ?서버가 살아잇는지 확인하고 실제로 가고싶은 본 요청? 믱==;;
+        // OPTIONS를 빼먹으면 요청이 안된다?? 프리플라이트 요청을 허용하기위해서 추가해줘야하는것
+
+        // 허용할 Http Header 목록 설정
+        configuration.setAllowedHeaders(List.of("*")); //e1 : "*" <-e1이 뭐고(파라미터 명의? 엘리멘트1 ...엘리멘트2... 뜨는정도임..) * <-이건 모두 ALL  인건가? ?
+
+        // Credential 정보(Cookie,Authorization, Header 등등..) 허용 설정
+        configuration.setAllowCredentials(true);
+        // 기본적인 CORS 설정 끝!
+
+        //URL 패턴별로 CORS 설정을 맵핑할 Source 객체 생성
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        // 어플리케이션의 모든 경로에 대해 CORS 정책을 적용 시키는 설정
+
+        source.registerCorsConfiguration("/**",configuration);
+
+        return  source;
 
     }
 }
