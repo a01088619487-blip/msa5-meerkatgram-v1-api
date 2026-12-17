@@ -11,5 +11,7 @@ import java.util.Optional;
 public interface UserMapper {
     Optional<User> findByEmail(@Param("email")String email);
 
+    int updateRefreshToken(@Param("id") long id, @Param("refreshToken") String refreshToken);
+
 
 }

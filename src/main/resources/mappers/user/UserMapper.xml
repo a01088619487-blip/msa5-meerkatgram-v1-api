@@ -29,4 +29,17 @@
             AND email =#{email}
     </select>
 
+    <update id="updateRefreshToken">
+        UPDATE users
+        SET
+            refresh_token = #{refreshToken}
+        <!-- 새 리프레시 토큰으로 고쳐 쓰기 -->
+            , updated_at = NOW()
+        WHERE
+        id = #{id}
+        <!-- 로그인한 회원 한 명만 -->
+        <!-- 이미 널인 상태인 애들만 보는거라서 굳이 현재는 필요없다고 하심.
+            AND deleted_at IS NULL -->
+    </update>
+
 </mapper>
