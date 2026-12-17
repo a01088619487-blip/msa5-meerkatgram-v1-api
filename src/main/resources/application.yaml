@@ -59,3 +59,8 @@ cors :
   allowed-origins:
   - http://localhost:5173  #우린 프론트주소가 없으니 임시적 허용으로 만들예정
   # '-' : 여러개 적용할때 하는 방법 리스트로 작성하는 방법임! '- http://localhost:5174 ' 이런식으로 추가 가능
+
+#Cookie
+cookie:
+  secure: false
+  refresh-token-name: refresh-token
