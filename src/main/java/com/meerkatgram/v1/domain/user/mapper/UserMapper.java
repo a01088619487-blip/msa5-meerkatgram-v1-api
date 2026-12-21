@@ -11,7 +11,15 @@ import java.util.Optional;
 public interface UserMapper {
     Optional<User> findByEmail(@Param("email")String email);
 
+    Optional<User> findById(@Param("id")long id);
+
     int updateRefreshToken(@Param("id") long id, @Param("refreshToken") String refreshToken);
+
+    int rotateRefreshToken(
+        @Param("id") long id, // 0과 1이 반환될것다 현재로썬..
+        @Param("oldRefreshToken") String oldRefreshToken,
+        @Param("newRefreshToken") String newRefreshToken
+    );
 
 
 }

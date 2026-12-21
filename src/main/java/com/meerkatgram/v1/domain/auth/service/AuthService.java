@@ -6,6 +6,7 @@ import com.meerkatgram.v1.domain.user.entity.User;
 import com.meerkatgram.v1.domain.user.mapper.UserMapper;
 import com.meerkatgram.v1.global.error.constant.CustomErrorCode;
 import com.meerkatgram.v1.global.error.custom.BusinessException;
+import com.meerkatgram.v1.global.security.jwt.JwtPayloadDTO;
 import com.meerkatgram.v1.global.security.jwt.JwtProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -52,7 +53,48 @@ public class AuthService {
         // 컨트롤러에 user정보와 토큰 반환
         return AuthResponseDTO.from(user,accessToken,refreshToken);
 
+    }
 
+    @Transactional(rollbackFor = Exception.class)
+    public AuthResponseDTO reissue(String refreshToken){
+        //리프래시 토큰 검증 및 클레임 추출
+        JwtPayloadDTO jwtPayloadDTO =jwtProvider.extractRefreshTokenClaims(refreshToken);
+
+        //유저 획득 및 가입 여부 확인
+        User user = userMapper.findById(jwtPayloadDTO.userId())
+            .orElseThrow(()-> new BusinessException(CustomErrorCode.INVALID_TOKEN_ERROR,"유효하지 않은 회원의 토큰입니다."));
+
+        //탈퇴 여부 확인
+        if (user.getIsWithdraw()){
+            throw new BusinessException(CustomErrorCode.INVALID_TOKEN_ERROR,"탈퇴한 회원입니다.");
+        }
+
+        //비로그인 상태 확인
+        if (user.getRefreshToken() == null){
+            throw new BusinessException(CustomErrorCode.INVALID_TOKEN_ERROR,"비로그인 상태입니다.");
+        }
+
+        //리프래시 토크 일치 확인
+        if(!refreshToken.equals(user.getRefreshToken())){
+            throw new BusinessException(CustomErrorCode.INVALID_TOKEN_ERROR,"토큰 불일치입니다.");
+        }
+
+        // 토큰 생성
+        String newAccessToken = jwtProvider.generateAccessToKen(user.getId(),user.getRole());
+        String newRefreshToken = jwtProvider.generateRefreshToKen(user.getId(),user.getRole());
+        //새로운 토큰으로 받아줘야함!~
+
+
+        // 인증 정보 생성
+        AuthResponseDTO authResponseDTO = AuthResponseDTO.from(user,newAccessToken,newRefreshToken);
+
+        // 같은 리프래시 토큰으로 먼저 처리된 요청이 있는지 확인
+        if (userMapper.rotateRefreshToken(user.getId(),refreshToken,newRefreshToken) ==0 ){
+            throw new BusinessException(CustomErrorCode.INVALID_TOKEN_ERROR,"이미 사용한 토큰입니다.");
+        }
+
+        return authResponseDTO;
 
     }
+
 }
