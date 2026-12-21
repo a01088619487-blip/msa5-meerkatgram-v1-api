@@ -3,9 +3,13 @@ package com.meerkatgram.v1.global.cookie;
 import com.meerkatgram.v1.global.cookie.config.CookieProperties;
 import com.meerkatgram.v1.global.security.jwt.config.JwtProperties;
 import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+
+import java.util.Arrays;
+import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
@@ -27,6 +31,37 @@ public class CookieManager {
 
         );
     }
+
+    /**
+     * Request Header 에서 리프레시 토큰 쿠키의 값을 추출
+     * @param  request
+     * @return  쿠키값 (없으면 empty)
+     * */
+
+    //쿠키를 어찌 가져올것인가?
+    public Optional<String> getRefreshToken(HttpServletRequest request){
+        //쿠키 존재 여부 체크 if문 사용
+        if (request.getCookies() == null){
+            return Optional.empty();
+        }
+
+        //리프레시 토큰 추출
+        //추출과 동시에 바로 return
+        return Arrays.stream(request.getCookies())// `Cookie[]`을 Stream으로 변경->[ cookie,cookie..]
+            // Cookie[] 스트림에서 쿠키명이`리프래시토큰 쿠키명`과 일치한 Cookie 개겣를 찾기
+            .filter(cookie -> cookie.getName().equals(cookieProperties.refreshTokenName()))//equals()equals같다! 무엇이?cookieProperties에!refreshTokenName이!
+            //필터라는 메소드는 람다식의 결과가 트루가 반환되는 쿠키객체를 모은다? cookie.getName-> Stream
+            //이름이 맞는 쿠키만 남김 (아직 Stream<Cookie>)
+
+
+            //어찌가져올랭?!
+            .findFirst() // 그중 첫 번째 하나 → Optional<Cookie> (쿠키가 들어 있을 수도, 비어 있을 수도 있는 상자)
+            .map(Cookie::getValue);// 쿠키 값만 추출 상자 안 쿠키를 값으로 바꿈 → Optional<String>
+            // 상자가 비어 있으면 그냥 빈 상자로 넘어감
+
+
+    }
+
 
     /**
      * 쿠키를 설정하고 Response에 추가
