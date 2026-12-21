@@ -16,7 +16,12 @@ public record GlobalResponseDTO<T>(
     //정적 팩토리 static 메소드를 이용함.
     public static <T> GlobalResponseDTO<T> success(T payload){
         return new GlobalResponseDTO<>(SUCCESS_CODE,SUCCESS_MESSAGE,payload);
+
     }
+    public static GlobalResponseDTO<Void> success(){
+        return success(null); // payload: null
+    }
+
     //GlobalExceptionHandler 에사용할것을 만들거임
     public static GlobalResponseDTO<Void> error(CustomErrorCode customErrorCode){ //파라미터 CustomErrorCode
         return new GlobalResponseDTO<>(customErrorCode.getCode(), customErrorCode.name(), null); //payload null
