@@ -21,4 +21,18 @@ public class User {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private LocalDateTime deletedAt;
+
+    //신규 회원 생성
+    public static User create(String email, String encodePassword, String nickname,
+                              String profile , ProviderPolicy provider, RolePolicy role){
+        User user = new User();
+        user.email = email;
+        user.password = encodePassword;
+        user.nickname = nickname;
+        user.profile = profile;
+        user.provider = provider;
+        user.role = role;
+        return user;
+    }
+
 }
