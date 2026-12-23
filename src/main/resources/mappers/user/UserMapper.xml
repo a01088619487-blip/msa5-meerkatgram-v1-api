@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.meerkatgram.v1.domain.user.mapper.UserMapper">
+    <resultMap id="userResultMap"
+               type="com.meerkatgram.v1.domain.user.entity.User" autoMapping="true">
+        <id property="id" column="id"/>
+    </resultMap>
+
+    <select id="findByEmail" resultMap="userResultMap">
+        <!--  이메일 검사하는 쿼리문    -->
+        SELECT
+            id,
+            email,
+            password,
+            nickname,
+            provider,
+            role,
+            profile,
+            refresh_token,
+            is_withdraw,
+            withdrawn_at,
+            created_at,
+            updated_at,
+            deleted_at
+        FROM  users
+        WHERE
+            deleted_at IS NULL
+            AND email =#{email}
+    </select>
+
+
+
+
+    <update id="updateRefreshToken">
+        UPDATE users
+        SET
+            refresh_token = #{refreshToken}
+        <!-- 새 리프레시 토큰으로 고쳐 쓰기 -->
+            , updated_at = NOW()
+        WHERE
+        id = #{id}
+        <!-- 로그인한 회원 한 명만 -->
+        <!-- 이미 널인 상태인 애들만 보는거라서 굳이 현재는 필요없다고 하심.
+            AND deleted_at IS NULL -->
+    </update>
+
+    <select id="findById" resultMap="userResultMap">
+        <!--  id 검사하는 쿼리문    -->
+        SELECT
+        id,
+        email,
+        password,
+        nickname,
+        provider,
+        role,
+        profile,
+        refresh_token,
+        is_withdraw,
+        withdrawn_at,
+        created_at,
+        updated_at,
+        deleted_at
+        FROM  users
+        WHERE
+        deleted_at IS NULL
+        AND id =#{id}
+    </select>
+
+    <update id="rotateRefreshToken">
+        UPDATE users
+        SET
+            refresh_token = #{newRefreshToken}
+            , updated_at = NOW()
+        WHERE
+            id =#{id}
+            AND refresh_token = #{oldRefreshToken}
+    </update>
+
+    <select id="findByEmailWithDeleted" resultMap="userResultMap">
+        SELECT
+            id,
+            email,
+            password,
+            nickname,
+            provider,
+            role,
+            profile,
+            refresh_token,
+            is_withdraw,
+            withdrawn_at,
+            created_at,
+            updated_at,
+            deleted_at
+        FROM  users
+        WHERE
+          email =#{email}
+
+    </select>
+
+
+    <select id="findByNicknameWithDeleted" resultMap="userResultMap">
+        SELECT
+            id,
+            email,
+            password,
+            nickname,
+            provider,
+            role,
+            profile,
+            refresh_token,
+            is_withdraw,
+            withdrawn_at,
+            created_at,
+            updated_at,
+            deleted_at
+        FROM  users
+        WHERE
+            nickname =#{nickname}
+
+    </select>
+    <!-- insert  안에서 주석을 추가하면 insert 문이 죽어버림.
+         useGeneratedKeys : DB 자동 생성키 기능 사용 여부 속성
+         keyProperty : DB에서 생성된 PK값을 셋팅할 entity객체의 필드명
+          -->
+    <insert id="insert"
+            parameterType="com.meerkatgram.v1.domain.user.entity.User"
+            useGeneratedKeys="true"
+            keyProperty="id">
+
+    INSERT INTO users(email, password, nickname, provider, role, profile, is_withdraw,  created_at, updated_at)
+    VALUES (#{email}, #{password}, #{nickname}, #{provider}, #{role}, #{profile}, #{isWithdraw}, NOW(),NOW())
+
+
+    </insert>
+
+
+
+</mapper>

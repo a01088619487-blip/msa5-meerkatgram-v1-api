@@ -1,3 +1,76 @@
+server:
+  port: ${APP_PORT}
+
 spring:
   application:
-    name: msa5-meerkatgram-v1-api
+    name: msa-meerkatgram-v1-api
+    version: v1
+  web:
+    error:
+      include-stacktrace: always
+      include-message: always
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 20MB
+
+  # DB
+  datasource:
+    url: jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 30000
+
+  # 스키마(db/schema)와 샘플 데이터(db/dummy)는 직접 실행 (SQL 자동 실행 사용 안 함)
+  sql:
+    init:
+      mode: never
+
+# MyBatis
+mybatis:
+  mapper-locations: classpath:mappers/**/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# Log
+logging:
+  file:
+    name: logs/error.log
+  level:
+    root: info
+    com.meerkatgram.v1: debug
+
+# JWT
+jwt:
+  issuer: meerkat@meerkat.kr
+  type: JWT
+  access-token-expiry: 1800000 # 단위 :밀리초 -> 30분
+  refresh-token-expiry: 604800000   # 단위 :밀리초   초는 상황에 따라서 바꿀수 있음.
+  header-key: Authorization
+  scheme: Bearer
+  secret: ${JWT_SECRET}  #설정하러 .env에 가야함 "JWT_SECRET="
+
+# CORS
+cors :
+  allowed-origins:
+  - http://localhost:5173  #우린 프론트주소가 없으니 임시적 허용으로 만들예정
+  # '-' : 여러개 적용할때 하는 방법 리스트로 작성하는 방법임! '- http://localhost:5174 ' 이런식으로 추가 가능
+
+#Cookie
+cookie:
+  secure: false
+  refresh-token-name: refresh-token
+
+# MinIO
+minio:
+  minio-endpoint: https://minio.api.meerkat.p-e.kr
+  minio-bucket: meerkat
+  minio-access-key: ${MINIO_ACCESS_KEY}
+  minio-secret-key: ${MINIO_SECRET_KEY}
+  minio-profile-path: /kdu/profiles
+  minio-image-path: /kdu/posts

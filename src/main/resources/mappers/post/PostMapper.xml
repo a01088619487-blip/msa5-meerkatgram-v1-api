@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.meerkatgram.v1.domain.post.mapper.PostMapper">
+    <resultMap
+         id="postResultMap"
+         type="com.meerkatgram.v1.domain.post.entity.Post"
+         autoMapping="true">
+    <!-- id : postResultMap 인 이유는 식별을 위해post 라고 하고 무슨역할인지ResultMap -->
+    <!-- autoMapping 자동으로 맵핑 해줌! -->
+
+        <!--  PK는 id로 설정  -->
+        <id property="id" column="id" />
+    </resultMap>
+
+
+    <!--
+        메퍼 처리
+        조인 결과 맵핑 : Post 컬럼은 자동 맵핑설정,
+            Author 컬럼은 `author_`접두사를 이용해서 맵핑 설정
+      -->
+    <resultMap id="postWithAuthorResultMap"
+               type="com.meerkatgram.v1.domain.post.entity.PostWithAuthor"
+               autoMapping="true">
+        <id property="id" column="id" />
+        <!--  정의 하기    -->
+        <association
+                property="author"
+                javaType="com.meerkatgram.v1.domain.post.entity.Author">
+            <!-- property=" " 여기 명은 PostWithAuthor파일에 자바쪽에서 쓰는 명칭으로 쓰야함 -->
+            <!--javaType="" 실제 있는 경로에 맞추처서 연결 -->
+
+            <id property="id" column="author_id"/>
+            <result property="nickname" column="author_nickname"/>
+            <result property="profile" column="author_profile"/>
+            <!-- Author파일에 맞춰서.. 맵핑 시키기 위해서!-->
+
+
+        </association>
+    </resultMap>
+
+    <!-- PostMapper에 파람연결 -->
+    <select id="pagination" resultMap="postResultMap">
+    <!-- select id : PostMapper안에 있는 파람과 연결할때 추상메소드 (pagination) 명으로 맞춰주면됨! -->
+    <!--내가 이쿼리의 결과를 postResultMap 맵핑해서 결과를 가져올거에요 라고함-->
+        SELECT
+            id
+            ,image
+        FROM posts
+        WHERE
+            deleted_at IS NULL
+        ORDER BY created_at DESC, id DESC
+        LIMIT #{offset},#{limit}
+        <!-- 현업 레벨에서는 성능 저하가 생길수잇음 그래서 컬럼의 숫자에 따라서 select할때 성능이슈터짐 -->
+    </select>
+
+    <!-- PostMapper에 -->
+    <select id="findWithAuthorById" resultMap="postWithAuthorResultMap">
+        -- 3번 게시글의 정보와 작성자의 정보를 조회해주세요.
+--    >게시글 정보 : PK, 유저PK, 콘텐트,이미지, 작성일,수정일,삭제일
+--    > 작성자 정보 : PK, 닉네임,프로필
+        SELECT
+            posts.id,
+            posts.user_id,
+            posts.content,
+            posts.image,
+            posts.created_at,
+            posts.updated_at,
+            posts.deleted_at,
+            users.id  AS author_id,
+            users.nickname AS author_nickname,
+            users.`profile` AS author_profile
+        FROM posts
+                 JOIN users
+                      ON posts.user_id = users.id
+        WHERE
+            posts.id = #{id}
+          AND posts.deleted_at IS NULL
+    </select>
+
+
+
+</mapper>
